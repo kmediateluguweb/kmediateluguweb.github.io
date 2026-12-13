@@ -31,36 +31,16 @@
  };
  if(!match){showError("ఈ పేజీ అందుబాటులో లేదు. హోమ్ పేజీ నుంచి వార్తను ఎంచుకోండి.");return;}
  const shortId=match[1].toLowerCase();
- const API="https://mewyojxgsuceppsauesh.supabase.co";
- const KEY="sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa";
- const pageSize=1000;
- const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  try{
-  let article=null;
-  // Supabase/PostgREST may cap a response at 1,000 rows. Page through all
-  // published IDs so older articles are not silently missed.
-  for(let start=0;start<50000;start+=pageSize){
-   let response;
-   for(let attempt=0;attempt<3;attempt++){
-    try{
-     response=await fetch(API+"/rest/v1/news_articles?select=id&status=eq.published&order=published_at.desc",{cache:"no-store",headers:{apikey:KEY,"Range-Unit":"items","Range":start+"-"+(start+pageSize-1)}});
-     if(response.ok)break;
-     throw new Error("Database returned HTTP "+response.status);
-    }catch(error){
-     if(attempt===2)throw error;
-     await sleep(500*(attempt+1));
-    }
-   }
-   const rows=await response.json();
-   article=rows.find(row=>String(row.id).replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase()===shortId)||null;
-   if(article)break;
-   if(rows.length<pageSize)break;
-  }
-  if(!article)throw new Error("ఈ వార్త Published Articlesలో కనిపించలేదు. Admin Panelలో Publish అయిందో చెక్ చేయండి.");
+  const response=await fetch("/news-feed.json?v=20261213-1",{cache:"no-store"});
+  if(!response.ok)throw new Error("News feed HTTP "+response.status);
+  const rows=await response.json();
+  const article=(Array.isArray(rows)?rows:[]).find(row=>String(row.id).replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase()===shortId);
+  if(!article)throw new Error("Article not found in published feed");
   location.replace("/article.html?id="+encodeURIComponent(article.id));
  }catch(error){
-  console.error("K Media Telugu article fallback:",error);
-  showError((error&&error.message?error.message:"వార్తను లోడ్ చేయలేకపోయాం.")+" కొద్దిసేపటి తర్వాత Refresh చేయండి.");
+  console.error("K Media Telugu static article fallback:",error);
+  showError("వార్తను లోడ్ చేయలేకపోయాం. కొద్దిసేపటి తర్వాత Refresh చేయండి.");
  }
 })();
 </script>
