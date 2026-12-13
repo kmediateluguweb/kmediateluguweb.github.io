@@ -122,7 +122,7 @@ function renderLoadedNews(){
     const showVideoLauncher = (videoUrl, title) => {
       h.innerHTML = '<button type="button" class="top-story-video-launch" aria-label="వీడియో చూడటానికి క్లిక్ చేయండి" style="position:absolute;inset:0;width:100%;height:100%;border:0;cursor:pointer;background:linear-gradient(135deg,#17121b,#3b1724);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:700 16px Arial,sans-serif"><span aria-hidden="true" style="display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#e11d2e;font-size:28px">▶</span><span>' + title + '</span><small style="font-weight:400;color:#ddd">వీడియో చూడటానికి క్లిక్ చేయండి</small></button>';
       const thumbId = (videoUrl.match(/\/embed\/([A-Za-z0-9_-]{11})/) || [])[1];
-      if (thumbId) {
+      if (thumbId && thumbId !== "videoseries") {
         const launcher = h.querySelector("button");
         launcher.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.6)),url("https://i.ytimg.com/vi/' + thumbId + '/hqdefault.jpg")';
         launcher.style.backgroundSize = "cover";
