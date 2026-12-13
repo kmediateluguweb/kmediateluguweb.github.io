@@ -87,35 +87,7 @@ for (const item of articles) {
 <body><header class="top"><div class="container nav"><a class="logo" href="/"><img src="/K%20Media%20Logo.jpg" alt="K Media Telugu logo" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px;vertical-align:middle"> K MEDIA <span>TELUGU</span></a><nav><a href="/">హోమ్</a><a href="/#latest">తాజా వార్తలు</a><a href="/about.html">మా గురించి</a><a href="/editorial-policy.html">సంపాదకీయ విధానం</a><a href="/terms-and-conditions.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></nav></div></header>
 <main class="container"><article class="article-wrap"><p class="eyebrow">K MEDIA TELUGU · ${esc(category)}</p><h1>${esc(item.title)}</h1><p class="article-meta">${esc(dateText(item.published_at))} · K Media Telugu</p><div class="article-views" style="display:flex;align-items:center;gap:7px;color:#64748b;font-size:14px;margin:8px 0 18px">👁 <strong id="articleViewCount">${Number(item.view_count||0).toLocaleString("en-IN")} Views</strong><span id="articleUniqueReaders" style="font-size:12px;color:#64748b"> · Readers loading…</span></div><span class="article-photo-wrap"><img src="${esc(image)}" alt="${esc(item.title)}" fetchpriority="high"><img class="article-watermark" src="/K%20Media%20Logo.jpg" alt="K Media Telugu watermark"></span><div class="article-summary">${item.summary ? `<p>${esc(item.summary)}</p>` : ""}</div><div class="article-content">${body}</div><div class="share-bar" data-share-bar><span class="share-label">ఈ వార్తను Share చేయండి</span><a class="share-btn" href="https://wa.me/?text=${encodeURIComponent(item.title + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a><a class="share-btn" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(item.title)}" target="_blank" rel="noopener">Telegram</a><a class="share-btn" href="https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(item.title)}" target="_blank" rel="noopener">X</a><button class="share-btn share-copy" type="button" id="copyArticleLink">లింక్ Copy చేయండి</button></div>${relatedHtml}<p><a href="/">← హోమ్‌కు తిరిగి వెళ్లండి</a></p></article></main>
 <footer><div class="copyright">© 2026 K Media Telugu. All rights reserved. | <a href="/privacy-policy.html">Privacy Policy</a> | <a href="/contact.html">Contact</a> | <a href="/editorial-policy.html">Editorial Policy</a> | <a href="/terms-and-conditions.html">Terms</a></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(async()=>{
- const id=${JSON.stringify(item.id)};
- const readers=document.getElementById("articleUniqueReaders");
- const el=document.getElementById("articleViewCount");
- try{
-  if(!window.supabase?.createClient) throw new Error("Supabase JS library did not load");
-  const db=window.supabase.createClient("https://mewyojxgsuceppsauesh.supabase.co","sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"kmt-public-article-tracking"}});
-  const makeId=()=>crypto.randomUUID();
-  const visitorKey="kmt-visitor-id-v1",sessionKey="kmt-session-id-v1";
-  let visitorId=localStorage.getItem(visitorKey);
-  if(!visitorId){visitorId=makeId();localStorage.setItem(visitorKey,visitorId);}
-  let sessionId=sessionStorage.getItem(sessionKey);
-  if(!sessionId){sessionId=makeId();sessionStorage.setItem(sessionKey,sessionId);}
-  const {data,error}=await db.rpc("record_article_view",{
-   p_article_id:String(id),p_visitor_id:visitorId,p_session_id:sessionId
-  });
-  if(error) throw error;
-  const stats=Array.isArray(data)?data[0]:data;
-  if(!stats) throw new Error("RPC returned no data");
-  if(el)el.textContent=Number(stats.total_views||0).toLocaleString("en-IN")+" Views";
-  if(readers)readers.textContent=Number(stats.unique_visitors||0).toLocaleString("en-IN")+" Unique Readers";
- }catch(error){
-  console.error("K Media Telugu visitor tracking:",error);
-  if(readers)readers.textContent="Readers unavailable: "+(error.code?error.code+" — ":"")+(error.message||String(error));
- }
-})();
-</script></body></html>`;
+</body></html>`;
   await import("node:fs/promises").then(fs => fs.mkdir(dir, { recursive: true }));
   await import("node:fs/promises").then(fs => fs.writeFile(`${dir}/index.html`, html));
   urls.push({ url, published, modified, title: item.title });
