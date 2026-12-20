@@ -38,6 +38,14 @@ export async function onRequest(context) {
   const image = String(article.featured_image || "https://kmediatelugu.com/K%20Media%20Logo.jpg");
   const canonical = "https://kmediatelugu.com/article?id=" + encodeURIComponent(article.id);
   const destination = "https://kmediatelugu.com/article.html?id=" + encodeURIComponent(article.id);
+  const userAgent = context.request.headers.get("user-agent") || "";
+  const isPreviewBot = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot|bingbot/i.test(userAgent);
+
+  // Real visitors should see the full article page; social crawlers need raw OG tags.
+  if (!isPreviewBot) {
+    return Response.redirect(destination, 302);
+  }
+
   const html = `<!doctype html>
 <html lang="te"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -57,16 +65,13 @@ export async function onRequest(context) {
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
-<meta http-equiv="refresh" content="0;url=${esc(destination)}">
-</head><body>
-<p><a href="${esc(destination)}">${esc(title)}</a></p>
-<script>location.replace(${JSON.stringify(destination)});</script>
-</body></html>`;
+</head><body><p><a href="${esc(destination)}">${esc(title)}</a></p></body></html>`;
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "public, max-age=60, s-maxage=300",
-      "x-content-type-options": "nosniff"
+      "x-content-type-options": "nosniff",
+      "vary": "User-Agent"
     }
   });
 }
