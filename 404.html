@@ -32,15 +32,40 @@
  if(!match){showError("ఈ పేజీ అందుబాటులో లేదు. హోమ్ పేజీ నుంచి వార్తను ఎంచుకోండి.");return;}
  const shortId=match[1].toLowerCase();
  try{
-  const response=await fetch("/news-feed.json?v=20261213-1",{cache:"no-store"});
-  if(!response.ok)throw new Error("News feed HTTP "+response.status);
+  // First resolve the 8-character public URL directly against published Supabase rows.
+  const api="https://mewyojxgsuceppsauesh.supabase.co/rest/v1/news_articles";
+  const key="sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa";
+  const lower=shortId+"-0000-0000-0000-000000000000";
+  const upper=shortId+"-ffff-ffff-ffff-ffffffffffff";
+  const params=new URLSearchParams({
+    select:"id",
+    status:"eq.published",
+    id:"gte."+lower,
+    order:"published_at.desc",
+    limit:"2"
+  });
+  params.append("id","lt."+upper);
+  const response=await fetch(api+"?"+params.toString(),{
+    headers:{"apikey":key,"Authorization":"Bearer "+key},
+    cache:"no-store"
+  });
+  if(!response.ok)throw new Error("Live article lookup HTTP "+response.status);
   const rows=await response.json();
-  const article=(Array.isArray(rows)?rows:[]).find(row=>String(row.id).replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase()===shortId);
-  if(!article)throw new Error("Article not found in published feed");
-  location.replace("/article.html?id="+encodeURIComponent(article.id));
+  const article=Array.isArray(rows)?rows.find(row=>String(row.id).replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase()===shortId):null;
+  if(article){
+    location.replace("/article.html?id="+encodeURIComponent(article.id));
+    return;
+  }
+  // Compatibility fallback for older static feed deployments.
+  const fallback=await fetch("/news-feed.json?v=20261220-live-fallback",{cache:"no-store"});
+  if(!fallback.ok)throw new Error("Article not found in live or static published feed");
+  const feed=await fallback.json();
+  const oldArticle=(Array.isArray(feed)?feed:[]).find(row=>String(row.id).replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase()===shortId);
+  if(!oldArticle)throw new Error("Article not found in published feed");
+  location.replace("/article.html?id="+encodeURIComponent(oldArticle.id));
  }catch(error){
-  console.error("K Media Telugu static article fallback:",error);
-  showError("వార్తను లోడ్ చేయలేకపోయాం. కొద్దిసేపటి తర్వాత Refresh చేయండి.");
+  console.error("K Media Telugu live article fallback:",error);
+  showError("వార్తను లోడ్ చేయలేకపోయాం. Supabase Public Read Permission తనిఖీ చేయాలి.");
  }
 })();
 </script>
