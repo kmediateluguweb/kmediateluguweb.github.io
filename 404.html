@@ -35,16 +35,12 @@
   // First resolve the 8-character public URL directly against published Supabase rows.
   const api="https://mewyojxgsuceppsauesh.supabase.co/rest/v1/news_articles";
   const key="sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa";
-  const lower=shortId+"-0000-0000-0000-000000000000";
-  const upper=shortId+"-ffff-ffff-ffff-ffffffffffff";
   const params=new URLSearchParams({
     select:"id",
     status:"eq.published",
-    id:"gte."+lower,
     order:"published_at.desc",
-    limit:"2"
+    limit:"1000"
   });
-  params.append("id","lt."+upper);
   const response=await fetch(api+"?"+params.toString(),{
     headers:{"apikey":key,"Authorization":"Bearer "+key},
     cache:"no-store"
