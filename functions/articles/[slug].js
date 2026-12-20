@@ -53,6 +53,10 @@ export async function onRequest(context) {
   const canonical = "https://kmediatelugu.com/articles/" + slug + "/";
   const destination = "https://kmediatelugu.com/article.html?id=" + encodeURIComponent(article.id);
 
+  const userAgent = context.request.headers.get("user-agent") || "";
+  const isPreviewBot = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot|bingbot/i.test(userAgent);
+  if (!isPreviewBot) return Response.redirect(destination, 302);
+
   const html = `<!doctype html>
 <html lang="te">
 <head>
@@ -70,24 +74,20 @@ export async function onRequest(context) {
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:secure_url" content="${esc(image)}">
-<meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
-<meta http-equiv="refresh" content="0;url=${esc(destination)}">
 </head>
-<body>
-<p><a href="${esc(destination)}">${esc(title)}</a></p>
-<script>location.replace(${JSON.stringify(destination)});</script>
-</body>
+<body><p><a href="${esc(destination)}">${esc(title)}</a></p></body>
 </html>`;
 
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "public, max-age=60, s-maxage=300",
-      "x-content-type-options": "nosniff"
+      "x-content-type-options": "nosniff",
+      "vary": "User-Agent"
     }
   });
 }
