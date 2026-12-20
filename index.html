@@ -162,18 +162,37 @@ function renderLoadedNews(){
   }
 }
 async function loadNews(){
-  // Public news is served from the static GitHub Pages feed.
-  // This keeps visitor traffic independent from Supabase quotas and project uptime.
+  // Live published feed: new Admin publications appear without manually rebuilding JSON.
+  const api="https://mewyojxgsuceppsauesh.supabase.co/rest/v1/";
+  const key="sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa";
   try{
-    const response=await fetch("/home-feed.json?v=20261213-1",{cache:"no-store"});
-    if(!response.ok) throw new Error("Static feed HTTP "+response.status);
-    const rows=await response.json();
-    articles=Array.isArray(rows)?rows:[];
+    const headers={"apikey":key,"Authorization":"Bearer "+key};
+    const [newsResponse,catsResponse]=await Promise.all([
+      fetch(api+"news_articles?select=id,title,slug,summary,featured_image,published_at,updated_at,category_id,view_count,status&status=eq.published&order=published_at.desc&limit=100",{headers,cache:"no-store"}),
+      fetch(api+"categories?select=id,name,slug",{headers,cache:"no-store"})
+    ]);
+    if(!newsResponse.ok)throw new Error("Published news API HTTP "+newsResponse.status);
+    if(!catsResponse.ok)throw new Error("Categories API HTTP "+catsResponse.status);
+    const rows=await newsResponse.json(),cats=await catsResponse.json();
+    const categoryMap=new Map((Array.isArray(cats)?cats:[]).map(c=>[String(c.id),c]));
+    articles=(Array.isArray(rows)?rows:[]).map(a=>{
+      const c=categoryMap.get(String(a.category_id))||{};
+      return {...a,category_name:c.name||"తాజా వార్తలు",category_slug:c.slug||"latest-news"};
+    });
     renderLoadedNews();
   }catch(error){
-    console.error("Static news feed unavailable:",error);
-    const target=document.getElementById("latestNews");
-    if(target) target.innerHTML='<div class="empty-state">వార్తలు ప్రస్తుతం అందుబాటులో లేవు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.</div>';
+    console.warn("Live news feed unavailable; using the last static feed:",error);
+    try{
+      const response=await fetch("/home-feed.json?v=20261220-live-fallback",{cache:"no-store"});
+      if(!response.ok)throw new Error("Static feed HTTP "+response.status);
+      const rows=await response.json();
+      articles=Array.isArray(rows)?rows:[];
+      renderLoadedNews();
+    }catch(fallbackError){
+      console.error("News feed unavailable:",fallbackError);
+      const target=document.getElementById("latestNews");
+      if(target)target.innerHTML='<div class="empty-state">వార్తలు ప్రస్తుతం అందుబాటులో లేవు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.</div>';
+    }
   }
 }
 let istClockBase = null;
