@@ -11,8 +11,8 @@ function render(article,canonical){
  const title=String(article.title||"K Media Telugu తాజా వార్తలు");
  const desc=String(article.summary||article.content||title).replace(/\s+/g," ").slice(0,280);
  const image=String(article.featured_image||"https://kmediatelugu.com/K%20Media%20Logo.jpg");
- const shareImage="https://kmediatelugu.com/og-image?id="+encodeURIComponent(article.id);
- const imageType=/\\.jpe?g(?:\\?|$)/i.test(image)?"image/jpeg":/\\.webp(?:\\?|$)/i.test(image)?"image/webp":"image/png";
+ const shareImage=image;
+ const imageType=/\.jpe?g(?:\?|$)/i.test(image)?"image/jpeg":/\.webp(?:\?|$)/i.test(image)?"image/webp":"image/png";
  const date=article.published_at?new Date(article.published_at).toLocaleString("te-IN",{timeZone:"Asia/Kolkata"}):"";
  const html=`<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | K Media Telugu</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
