@@ -7,11 +7,11 @@ function bodyHtml(v){
   return h?"<h2>"+esc(h[1])+"</h2>":"<p>"+esc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")+"</p>";
  }).join("");
 }
-function render(article,canonical){
+function render(article,canonical,origin){
  const title=String(article.title||"K Media Telugu తాజా వార్తలు");
  const desc=String(article.summary||article.content||title).replace(/\s+/g," ").slice(0,280);
  const image=String(article.featured_image||"https://kmediatelugu.com/K%20Media%20Logo.jpg");
- const shareImage=article.id?"https://kmediatelugu.com/og-image?id="+encodeURIComponent(String(article.id)):image;
+ const shareImage=article.id?origin+"/og-image?id="+encodeURIComponent(String(article.id)):image;
  const imageType=/\\.jpe?g(?:\\?|$)/i.test(image)?"image/jpeg":/\\.webp(?:\\?|$)/i.test(image)?"image/webp":"image/png";
  const date=article.published_at?new Date(article.published_at).toLocaleString("te-IN",{timeZone:"Asia/Kolkata"}):"";
  const html=`<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,6 +29,6 @@ export async function onRequest(context){
   if(!r.ok)return new Response("వార్తను లోడ్ చేయలేకపోయాం ("+r.status+").",{status:502});
   const rows=await r.json();const a=Array.isArray(rows)?rows.find(x=>String(x.id).replace(/[^a-f0-9]/gi,"").slice(0,8).toLowerCase()===m[1].toLowerCase()):null;
   if(!a)return new Response("వార్త అందుబాటులో లేదు.",{status:404});
-  return render(a,"https://kmediatelugu.com/articles/"+slug+"/");
+  return render(a,"https://kmediatelugu.com/articles/"+slug+"/",new URL(context.request.url).origin);
  }catch(e){return new Response("వార్తను లోడ్ చేయలేకపోయాం.",{status:502});}
 }
