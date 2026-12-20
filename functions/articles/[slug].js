@@ -17,16 +17,13 @@ export async function onRequest(context) {
   if (!match) return jsonError("వార్త అందుబాటులో లేదు.");
 
   const shortId = match[1].toLowerCase();
-  const lower = shortId + "-0000-0000-0000-000000000000";
-  const upper = shortId + "-ffff-ffff-ffff-ffffffffffff";
+  // Fetch the published IDs in one simple PostgREST query, then match the 8-char public ID prefix.
   const query = new URLSearchParams({
-    select: "id,title,summary,content,featured_image,published_at,status",
+    select: "id,title,summary,content,featured_image,published_at,updated_at,status",
     status: "eq.published",
-    id: "gte." + lower,
     order: "published_at.desc",
-    limit: "5"
+    limit: "1000"
   });
-  query.append("id", "lt." + upper);
 
   let article;
   try {
