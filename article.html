@@ -90,9 +90,20 @@ const formatNewsContent=value=>{const lines=String(value??'').replace(/\\n/g,'\n
  const id=new URLSearchParams(location.search).get('id'),box=document.getElementById('article');
  if(!id){box.textContent='వార్త ID దొరకలేదు.';return;}
  try{
-  const response=await fetch('/news-feed.json?v=20261213-1',{cache:'no-store'});
-  if(!response.ok)throw new Error('News feed HTTP '+response.status);
-  const rows=await response.json(),data=(Array.isArray(rows)?rows:[]).find(item=>String(item.id)===String(id));
+  const api='https://mewyojxgsuceppsauesh.supabase.co/rest/v1/';
+  const key='sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa';
+  const headers={'apikey':key,'Authorization':'Bearer '+key};
+  let data=null;
+  try{
+   const response=await fetch(api+'news_articles?select=id,title,slug,summary,content,featured_image,published_at,updated_at,seo_title,meta_description,status&id=eq.'+encodeURIComponent(id)+'&status=eq.published&limit=1',{headers,cache:'no-store'});
+   if(!response.ok)throw new Error('Live article API HTTP '+response.status);
+   const rows=await response.json();data=Array.isArray(rows)?rows[0]:null;
+  }catch(liveError){
+   console.warn('Live article unavailable; using static feed fallback:',liveError);
+   const response=await fetch('/news-feed.json?v=20261220-live-fallback',{cache:'no-store'});
+   if(!response.ok)throw new Error('News feed HTTP '+response.status);
+   const rows=await response.json();data=(Array.isArray(rows)?rows:[]).find(item=>String(item.id)===String(id));
+  }
   if(!data){box.textContent='వార్త అందుబాటులో లేదు.';return;}
   const seoTitle=data.seo_title||data.title,staticUrl='https://kmediatelugu.com/articles/news-'+String(id).replace(/[^a-zA-Z0-9]/g,'').slice(0,8)+'/',description=data.meta_description||data.summary||data.title;
   const schema={"@context":"https://schema.org","@type":"NewsArticle","headline":seoTitle,"description":description,"mainEntityOfPage":{"@type":"WebPage","@id":staticUrl},"publisher":{"@type":"NewsMediaOrganization","@id":"https://kmediatelugu.com/#organization","name":"K Media Telugu","logo":{"@type":"ImageObject","url":"https://kmediatelugu.com/K%20Media%20Logo.jpg"}},"author":{"@type":"Organization","name":"K Media Telugu"},"inLanguage":"te-IN",...(data.featured_image?{"image":[data.featured_image]}:{}),...(data.published_at?{"datePublished":data.published_at,"dateModified":data.updated_at||data.published_at}:{}),"url":staticUrl};
