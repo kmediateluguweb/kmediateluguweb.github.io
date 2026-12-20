@@ -1,77 +1,32 @@
 const SUPABASE_URL = "https://mewyojxgsuceppsauesh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-ee5Pt9U0ZvZuUkipLcq-Q_KBXKsEDa";
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[ch]);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function bodyHtml(v){
+ return String(v??"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{
+  const h=x.match(/^#{1,3}\s+(.+)$/);
+  return h?"<h2>"+esc(h[1])+"</h2>":"<p>"+esc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")+"</p>";
+ }).join("");
 }
-
-export async function onRequest(context) {
-  const id = context.request.url ? new URL(context.request.url).searchParams.get("id") : null;
-  if (!id || !/^[a-f0-9-]{36}$/i.test(id)) {
-    return new Response("వార్త అందుబాటులో లేదు.", { status: 404 });
-  }
-
-  let article;
-  try {
-    const params = new URLSearchParams({
-      select: "id,title,summary,content,featured_image,published_at,status",
-      id: "eq." + id,
-      status: "eq.published",
-      limit: "1"
-    });
-    const response = await fetch(SUPABASE_URL + "/rest/v1/news_articles?" + params.toString(), {
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-    });
-    if (!response.ok) return new Response("వార్తను లోడ్ చేయలేకపోయాం.", { status: 502 });
-    const rows = await response.json();
-    article = Array.isArray(rows) ? rows[0] : null;
-  } catch (error) {
-    return new Response("వార్తను లోడ్ చేయలేకపోయాం.", { status: 502 });
-  }
-
-  if (!article) return new Response("వార్త అందుబాటులో లేదు.", { status: 404 });
-
-  const title = String(article.title || "K Media Telugu తాజా వార్తలు");
-  const description = String(article.summary || article.content || "K Media Telugu తాజా తెలుగు వార్తలు").replace(/\s+/g, " ").slice(0, 280);
-  const image = String(article.featured_image || "https://kmediatelugu.com/K%20Media%20Logo.jpg");
-  const canonical = "https://kmediatelugu.com/article?id=" + encodeURIComponent(article.id);
-  const destination = "https://kmediatelugu.com/article.html?id=" + encodeURIComponent(article.id);
-  const userAgent = context.request.headers.get("user-agent") || "";
-  const isPreviewBot = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot|bingbot/i.test(userAgent);
-
-  // Real visitors should see the full article page; social crawlers need raw OG tags.
-  if (!isPreviewBot) {
-    return Response.redirect(destination, 302);
-  }
-
-  const html = `<!doctype html>
-<html lang="te"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} | K Media Telugu</title>
-<meta name="description" content="${esc(description)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="${esc(canonical)}">
-<meta property="og:site_name" content="K Media Telugu">
-<meta property="og:type" content="article">
-<meta property="og:locale" content="te_IN">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${esc(image)}">
-<meta property="og:image:secure_url" content="${esc(image)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${esc(image)}">
-</head><body><p><a href="${esc(destination)}">${esc(title)}</a></p></body></html>`;
-  return new Response(html, {
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": "public, max-age=60, s-maxage=300",
-      "x-content-type-options": "nosniff",
-      "vary": "User-Agent"
-    }
-  });
+function render(article,canonical){
+ const title=String(article.title||"K Media Telugu తాజా వార్తలు");
+ const desc=String(article.summary||article.content||title).replace(/\s+/g," ").slice(0,280);
+ const image=String(article.featured_image||"https://kmediatelugu.com/K%20Media%20Logo.jpg");
+ const date=article.published_at?new Date(article.published_at).toLocaleString("te-IN",{timeZone:"Asia/Kolkata"}):"";
+ const html=`<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} | K Media Telugu</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="${esc(canonical)}"><meta property="og:site_name" content="K Media Telugu"><meta property="og:type" content="article"><meta property="og:locale" content="te_IN"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:secure_url" content="${esc(image)}"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(image)}">
+<style>body{margin:0;background:#fff8fc;color:#292333;font-family:Arial,'Noto Sans Telugu',sans-serif}.top{padding:16px max(18px,calc((100% - 760px)/2));background:white;border-bottom:1px solid #eee}.logo{font-weight:900;color:#21172b;text-decoration:none}.logo span{color:#ed174c}main{max-width:760px;margin:24px auto;padding:0 14px}.card{background:#fff;padding:22px;border:1px solid #f0e1eb;border-radius:12px}h1{font-size:clamp(22px,4vw,32px);line-height:1.4;margin:8px 0 12px}img{display:block;width:100%;height:auto;max-height:480px;object-fit:cover;border-radius:8px;margin:12px 0}.meta{color:#777;font-size:13px;border-bottom:1px solid #eee;padding-bottom:12px}.summary{font-size:17px;line-height:1.7}.content{font-size:16px;line-height:1.8}.content p{margin:0 0 12px}.content h2{font-size:19px;margin:18px 0 8px}footer{text-align:center;color:#888;padding:24px;font-size:12px}</style></head><body><header class="top"><a class="logo" href="/">K MEDIA <span>TELUGU</span></a></header><main><article class="card"><h1>${esc(title)}</h1><div class="meta">${esc(date)} · K Media Telugu</div><img src="${esc(image)}" alt="${esc(title)}"><p class="summary">${esc(article.summary||"")}</p><div class="content">${bodyHtml(article.content)}</div><p><a href="/">← హోమ్‌కు తిరిగి వెళ్లండి</a></p></article></main><footer>© 2026 K Media Telugu</footer></body></html>`;
+ return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60, s-maxage=300","x-content-type-options":"nosniff"}});
+}
+export async function onRequest(context){
+ const id=new URL(context.request.url).searchParams.get("id");
+ if(!id||!/^[a-f0-9-]{36}$/i.test(id))return new Response("వార్త అందుబాటులో లేదు.",{status:404});
+ try{
+  const q=new URLSearchParams({select:"id,title,summary,content,featured_image,published_at,status",id:"eq."+id,status:"eq.published",limit:"1"});
+  const r=await fetch(SUPABASE_URL+"/rest/v1/news_articles?"+q,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!r.ok)return new Response("వార్తను లోడ్ చేయలేకపోయాం ("+r.status+").",{status:502});
+  const rows=await r.json();const a=Array.isArray(rows)?rows[0]:null;
+  if(!a)return new Response("వార్త అందుబాటులో లేదు.",{status:404});
+  return render(a,"https://kmediatelugu.com/article?id="+encodeURIComponent(a.id));
+ }catch(e){return new Response("వార్తను లోడ్ చేయలేకపోయాం.",{status:502});}
 }
