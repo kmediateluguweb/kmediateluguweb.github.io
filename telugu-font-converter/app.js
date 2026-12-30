@@ -943,4 +943,37 @@
         outputEditor.style.fontFamily = "'Anu_Telugu_Font', 'Arial Unicode MS', sans-serif";
         showNotification('Conversion to Anu Telugu complete!')
     }
+
+    function buildReverseMap() {
+        const pairs = [];
+        const add = (legacy, unicode) => { if (legacy) pairs.push([legacy, String.fromCharCode(unicode)]); };
+        Object.keys(vowels).forEach(k => add(vowels[k], Number(k)));
+        Object.keys(extensions).forEach(k => add(extensions[k], Number(k)));
+        Object.keys(consonants).forEach(k => {
+            const c = consonants[k];
+            add(c.base, Number(k));
+            Object.keys(c.symbols || {}).forEach(v => add(c.symbols[v], Number(k) + String.fromCharCode(Number(v))));
+        });
+        pairs.sort((a,b) => b[0].length-a[0].length);
+        const unique = new Map();
+        pairs.forEach(([legacy,unicode]) => { if (!unique.has(legacy)) unique.set(legacy,unicode); });
+        return Array.from(unique.entries()).sort((a,b)=>b[0].length-a[0].length);
+    }
+    const anuReversePairs = buildReverseMap();
+    window.UC_perform_reverse_conversion = function() {
+        const source = inputEditor.value;
+        let result = '';
+        for (let i=0; i<source.length;) {
+            let match = null;
+            for (const pair of anuReversePairs) {
+                if (source.startsWith(pair[0], i)) { match = pair; break; }
+            }
+            if (match) { result += match[1]; i += match[0].length; }
+            else { result += source[i]; i++; }
+        }
+        outputEditor.value = result;
+        outputEditor.style.fontFamily = "Arial, 'Noto Sans Telugu', sans-serif";
+        showNotification('Anu to Unicode conversion complete!');
+    };
+
 })()
