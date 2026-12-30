@@ -113,7 +113,7 @@ textarea{min-height:110px}
 
 <div class="panel">
 <h3 id="formTitle">కొత్త వార్తను పోస్ట్ చేయండి</h3>
-<p class="small">సులభమైన విధానం: శీర్షిక, కేటగిరీ, వార్త వివరాలు ఇవ్వండి. SEO వివరాలు ఆటోమేటిక్‌గా నింపుకోవచ్చు. ముందుగా Draftగా సేవ్ చేసి చూసిన తర్వాత Publish చేయండి.</p>
+<p class="small">వార్త లేదా Photo News పోస్ట్ చేయండి. Photo News కోసం శీర్షిక, కేటగిరీ, ఫోటో తప్పనిసరి; పూర్తి వార్త వివరాలు ఐచ్ఛికం. ఫోటోలు ఉన్న Published పోస్టులు Photo Galleryలో కనిపిస్తాయి. ముందుగా Draftగా సేవ్ చేసి చూసిన తర్వాత Publish చేయండి.</p>
 <input type="hidden" id="editId">
 
 <label>వార్త శీర్షిక *</label>
@@ -531,8 +531,8 @@ $("saveBtn").onclick=async()=>{
   const category=$("category").value;
   const content=$("content").value.trim();
 
-  if(!title||!category||!content){
-    message("Title, Category, Content తప్పనిసరి.","#dc3545");
+  if(!title||!category||(!content&&!$("imageFile").files[0]&&!$("image").value.trim())){
+    message("Title, Category తప్పనిసరి. Content లేదా కనీసం ఒక Photo ఇవ్వండి.","#dc3545");
     return;
   }
 
