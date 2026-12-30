@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Online Tools | Telugu Font Converter</title>
+<meta name="description" content="Free Telugu text tools and image resizer, compressor and format converter. Process images in your browser.">
+<meta name="robots" content="index,follow">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,'Noto Sans Telugu',sans-serif}header{background:#101827;color:white;padding:17px max(18px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}a{color:inherit}.brand{font-size:20px;font-weight:900;text-decoration:none}.brand span{color:#a5b4fc}.nav a{margin-left:16px;font-size:14px}.wrap{max-width:1080px;margin:32px auto;padding:0 18px}.hero{text-align:center;margin-bottom:24px}.hero h1{font-size:clamp(27px,4vw,40px);margin:0 0 8px}.hero p{color:#667085;line-height:1.7}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tabs button,.btn{border:0;border-radius:9px;padding:11px 15px;background:#4f46e5;color:white;font-weight:700;cursor:pointer}.tabs button{background:#e8eaff;color:#3730a3}.tabs button.active{background:#4f46e5;color:#fff}.panel{background:white;border:1px solid #e4e7ec;border-radius:15px;padding:20px;box-shadow:0 10px 30px #1018280a}.tool{display:none}.tool.active{display:block}.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}.field textarea{min-height:145px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.secondary{background:#eef2ff;color:#3730a3}.muted{color:#667085;font-size:13px;line-height:1.6}.result{margin-top:12px;padding:12px;background:#f8fafc;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.image-preview{max-width:100%;max-height:340px;display:block;margin:12px auto;border-radius:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.warning{background:#fffaeb;border:1px solid #fedf89;color:#854d0e;border-radius:10px;padding:13px;margin-top:15px;line-height:1.6;font-size:13px}footer{text-align:center;color:#98a2b3;padding:28px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Telugu<span>Font</span>Converter</a><nav class="nav"><a href="/">Font Converter</a></nav></header>
+<main class="wrap">
+<section class="hero"><h1>Free Online Tools</h1><p>తెలుగు text tools, image resizer, compressor & format converter. మీ ఫైళ్లు మీ browser‌లోనే process అవుతాయి.</p></section>
+<div class="tabs" role="tablist">
+<button class="active" data-tab="image">Image Tools</button><button data-tab="words">Word Counter</button><button data-tab="case">Text Case</button><button data-tab="tags">Hashtag Generator</button><button data-tab="titles">YouTube Titles</button><button data-tab="raw">RAW to JPEG</button>
+</div>
+<section class="panel">
+<div class="tool active" id="image">
+<h2>Image Resizer · Compressor · Converter</h2><p class="muted">JPG, PNG, WebP వంటి browser‌లో open అయ్యే image formats కోసం. Image select చేసి width/height, output format, quality ఎంచుకోండి.</p>
+<div class="field"><label for="imgFile">Choose image</label><input id="imgFile" type="file" accept="image/*"></div>
+<img id="preview" class="image-preview" alt="Selected image preview" hidden>
+<div class="grid"><div class="field"><label for="imgWidth">Width (px)</label><input id="imgWidth" type="number" min="1" max="12000" placeholder="Original width"></div><div class="field"><label for="imgHeight">Height (px)</label><input id="imgHeight" type="number" min="1" max="12000" placeholder="Original height"></div></div>
+<div class="grid"><div class="field"><label for="imgFormat">Output format</label><select id="imgFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div><div class="field"><label for="imgQuality">Quality (JPEG/WebP)</label><input id="imgQuality" type="range" min="30" max="100" value="85"><div class="muted"><span id="qualityVal">85</span>%</div></div></div>
+<div class="actions"><button class="btn" id="convertImage">Convert & Download</button></div><p class="muted" id="imgStatus" aria-live="polite"></p>
+</div>
+<div class="tool" id="words"><h2>Telugu / English Word Counter</h2><div class="field"><label for="wordText">Paste your text</label><textarea id="wordText" placeholder="మీ text ఇక్కడ paste చేయండి…"></textarea></div><div class="result" id="wordResult">Words: 0 | Characters: 0 | Characters (without spaces): 0 | Lines: 0</div></div>
+<div class="tool" id="case"><h2>Text Case Converter</h2><div class="field"><label for="caseText">Text</label><textarea id="caseText" placeholder="Enter text…"></textarea></div><div class="actions"><button class="btn" data-case="upper">UPPERCASE</button><button class="btn" data-case="lower">lowercase</button><button class="btn" data-case="title">Title Case</button><button class="btn secondary" id="copyCase">Copy</button></div><div class="result" id="caseResult"></div></div>
+<div class="tool" id="tags"><h2>Hashtag Generator</h2><p class="muted">Topic words ఆధారంగా basic hashtags తయారవుతాయి. Post చేసే ముందు spelling, relevance check చేయండి.</p><div class="field"><label for="tagText">Video / post topic</label><input id="tagText" placeholder="ఉదా: Telugu food street food Hyderabad"></div><div class="actions"><button class="btn" id="makeTags">Generate Hashtags</button><button class="btn secondary" id="copyTags">Copy</button></div><div class="result" id="tagResult"></div></div>
+<div class="tool" id="titles"><h2>YouTube Title Ideas</h2><p class="muted">Topic ఆధారంగా editable title templates.</p><div class="field"><label for="titleTopic">Video topic</label><input id="titleTopic" placeholder="ఉదా: Hyderabad street food review"></div><div class="actions"><button class="btn" id="makeTitles">Generate Titles</button><button class="btn secondary" id="copyTitles">Copy</button></div><div class="result" id="titleResult"></div></div>
+<div class="tool" id="raw"><h2>Camera RAW to JPEG</h2><p>CR2, CR3, NEF, ARW, RAF, DNG వంటి camera RAW files‌ను JPEG‌గా మార్చడానికి ప్రత్యేక RAW decoder అవసరం.</p><div class="warning"><strong>ఇంకా అందుబాటులో లేదు.</strong> సాధారణ browser image converter RAW files‌ను decode చేయదు. తప్పుగా convert అయిన ఫైల్ ఇవ్వకుండా, tested RAW decoder‌ను integrate చేసి పరీక్షించిన తర్వాత ఈ tool‌ను enable చేస్తాం. RAW file‌ను JPEG అని rename చేయడం conversion కాదు.</div></div>
+</section>
+<p class="muted">Privacy: Image conversion మీ device browser‌లోనే జరుగుతుంది. ఈ page మీ image files‌ను upload చేయదు.</p>
+</main><footer>© 2026 TeluguFontConverter · A K Media Telugu utility project</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+let selectedImage=null,bitmap=null;
+$('imgFile').addEventListener('change',async e=>{selectedImage=e.target.files[0];if(!selectedImage)return;try{bitmap=await createImageBitmap(selectedImage);$('imgWidth').value=bitmap.width;$('imgHeight').value=bitmap.height;$('preview').src=URL.createObjectURL(selectedImage);$('preview').hidden=false;$('imgStatus').textContent=bitmap.width+' × '+bitmap.height+' px';}catch(err){bitmap=null;$('imgStatus').textContent='ఈ image format browser‌లో open కావడం లేదు.';}});
+$('imgQuality').addEventListener('input',()=> $('qualityVal').textContent=$('imgQuality').value);
+$('convertImage').addEventListener('click',()=>{if(!bitmap){$('imgStatus').textContent='ముందుగా supported image select చేయండి.';return;}const w=Number($('imgWidth').value),h=Number($('imgHeight').value);if(!w||!h||w>12000||h>12000){$('imgStatus').textContent='Valid width, height ఇవ్వండి (1–12000 px).';return;}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bitmap,0,0,w,h);const mime=$('imgFormat').value;c.toBlob(blob=>{if(!blob){$('imgStatus').textContent='ఈ format‌కు conversion సాధ్యం కాలేదు.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='converted-image.'+(mime==='image/jpeg'?'jpg':mime==='image/png'?'png':'webp');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('imgStatus').textContent='Done — converted image download ప్రారంభమైంది.';},mime,Number($('imgQuality').value)/100);});
+function updateWords(){const s=$('wordText').value,trim=s.trim();$('wordResult').textContent='Words: '+(trim?trim.split(/\s+/u).length:0)+' | Characters: '+s.length+' | Characters (without spaces): '+s.replace(/\s/g,'').length+' | Lines: '+(s?s.split(/\r\n|\r|\n/).length:0);}
+$('wordText').addEventListener('input',updateWords);
+document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{const s=$('caseText').value;let out=s;if(b.dataset.case==='upper')out=s.toUpperCase();if(b.dataset.case==='lower')out=s.toLowerCase();if(b.dataset.case==='title')out=s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());$('caseResult').textContent=out;}));
+$('copyCase').onclick=()=>navigator.clipboard?.writeText($('caseResult').textContent);
+$('makeTags').onclick=()=>{const words=$('tagText').value.trim().split(/[\s,]+/).filter(Boolean);$('tagResult').textContent=[...new Set(words.map(x=>'#'+x.replace(/[^\p{L}\p{N}_]/gu,'')))].join(' ');};
+$('copyTags').onclick=()=>navigator.clipboard?.writeText($('tagResult').textContent);
+$('makeTitles').onclick=()=>{const t=$('titleTopic').value.trim();$('titleResult').textContent=t?['ఇదే అసలు విషయం! '+t,'చివరి వరకు చూడండి | '+t,'మీరు తప్పక తెలుసుకోవాలి | '+t,'Public Talk: '+t,'Latest Update: '+t].join('\n'):'ముందుగా video topic ఇవ్వండి.';};
+$('copyTitles').onclick=()=>navigator.clipboard?.writeText($('titleResult').textContent);
+</script>
+</body></html>
