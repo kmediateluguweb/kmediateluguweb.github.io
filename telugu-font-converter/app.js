@@ -44,16 +44,16 @@
         }
         if (navigator.clipboard) {
             navigator.clipboard.writeText(text).then(() => {
-                showNotification('Anu Telugu text copied!')
+                showNotification('Telugu text copied!')
             })
         } else {
             outputEditor.select();
             document.execCommand('copy');
-            showNotification('Anu Telugu text copied!')
+            showNotification('Telugu text copied!')
         }
     });
     outputEditor.addEventListener('copy', () => {
-        showNotification('Anu Telugu text copied!')
+        showNotification('Telugu text copied!')
     });
     clearOutputBtn.addEventListener('click', () => {
         outputEditor.value = '';
@@ -865,6 +865,15 @@
             }
         }
     }
+    // Anu 7 legacy bytes are represented in Unicode's Private Use Area (U+F000 + byte).
+    // Keep ordinary Latin input as Unicode; encode only mapped legacy output and word spaces.
+    function toAnuPua(value) {
+        return Array.from(value, ch => {
+            const code = ch.charCodeAt(0);
+            return code >= 0x20 && code <= 0xFF ? String.fromCharCode(0xF000 + code) : ch;
+        }).join('');
+    }
+
     window[prefix + '_perform_main_conversion'] = function() {
         outputEditor.value = "";
         var modified_substring = inputEditor.value;
@@ -872,12 +881,12 @@
         for (var i = 0; i < modified_substring.length; i++) {
             var charCode = modified_substring.charCodeAt(i);
             if (charCode < 3073 || charCode > 3183) {
-                outputEditor.value += String.fromCharCode(charCode);
+                outputEditor.value += charCode === 0x20 ? String.fromCharCode(0xF020) : String.fromCharCode(charCode);
                 continue
             }
             switch (charCode) {
                 case 0x20:
-                    outputEditor.value += String.fromCharCode(0x20);
+                    outputEditor.value += String.fromCharCode(0xF020);
                     continue;
                 case 0xa:
                     outputEditor.value += String.fromCharCode(0xa);
@@ -886,7 +895,7 @@
             var foundVowel = !1;
             for (var j = 3074; j <= 3092; j++) {
                 if (!!vowels[j] && charCode === j) {
-                    outputEditor.value += vowels[j];
+                    outputEditor.value += toAnuPua(vowels[j]);
                     foundVowel = !0;
                     break
                 }
@@ -937,11 +946,11 @@
                     }
                 }
             }
-            outputEditor.value += totalLetter;
+            outputEditor.value += toAnuPua(totalLetter);
             processed_text = outputEditor.value
         }
         outputEditor.style.fontFamily = "'Anu_Telugu_Font', 'Arial Unicode MS', sans-serif";
-        showNotification('Conversion to Anu Telugu complete!')
+        showNotification('Conversion complete!')
     }
 
     function buildReverseMap() {
@@ -961,7 +970,10 @@
     }
     const anuReversePairs = buildReverseMap();
     window.UC_perform_reverse_conversion = function() {
-        const source = inputEditor.value;
+        const source = Array.from(inputEditor.value, ch => {
+            const code = ch.charCodeAt(0);
+            return code >= 0xF000 && code <= 0xF0FF ? String.fromCharCode(code - 0xF000) : ch;
+        }).join('');
         let result = '';
         for (let i=0; i<source.length;) {
             let match = null;
@@ -973,7 +985,7 @@
         }
         outputEditor.value = result;
         outputEditor.style.fontFamily = "Arial, 'Noto Sans Telugu', sans-serif";
-        showNotification('Anu to Unicode conversion complete!');
+        showNotification('Unicode conversion complete!');
     };
 
 })()
