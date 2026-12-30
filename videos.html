@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K Media Telugu Videos | తాజా YouTube వీడియోలు</title>
+<meta name="description" content="K Media Telugu తాజా YouTube వీడియోలు, సినిమా ఈవెంట్స్, పబ్లిక్ టాక్, సెలబ్రిటీ ఇంటర్వ్యూలు మరియు Shorts.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kmediatelugu.com/videos.html">
+<link rel="icon" href="/logo-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#d71920">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#171717;font-family:Arial,"Noto Sans Telugu",sans-serif}.top{background:#101116;color:#fff;border-bottom:4px solid #d71920}.wrap{max-width:1180px;margin:auto;padding:0 18px}.head{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font-size:25px;font-weight:900}.brand img{width:48px;height:48px;object-fit:contain;background:white;border-radius:10px}.brand em{color:#f05b6b;font-style:normal}.home,.channel{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:24px;padding:11px 16px;font-size:13px;font-weight:800}.home{background:#d71920;color:white}.channel{background:#fff;color:#d71920}main{padding-top:26px;padding-bottom:55px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}.eyebrow{color:#d71920;font-size:11px;font-weight:900;letter-spacing:1.4px}.intro h1{font-size:clamp(25px,4vw,36px);margin:5px 0}.intro p{color:#666;margin:0;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px #0000000b}.poster{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#17121b;cursor:pointer;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#d71920;color:white;font-size:24px;box-shadow:0 3px 14px #0006}.poster iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.info{padding:12px 14px 15px}.info h2{font-size:15px;line-height:1.55;margin:0 0 8px}.date{font-size:11px;color:#777}.state{grid-column:1/-1;background:#fff;border-radius:12px;padding:25px;text-align:center;color:#666}.shorts{margin-top:32px;padding:20px;background:#fff;border:1px solid #e7e7e7;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.shorts h2{margin:0 0 5px}.shorts p{margin:0;color:#666;font-size:13px}.shorts a{background:#d71920;color:#fff;text-decoration:none;padding:11px 15px;border-radius:24px;font-weight:800;font-size:13px}.foot{text-align:center;padding:20px;color:#777;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wrap{padding:0 13px}.head{min-height:65px}.brand{font-size:20px}.brand img{width:40px;height:40px}.intro{display:block}.intro .channel{margin-top:12px}}@media(max-width:430px){.grid{gap:9px}.info{padding:9px}.info h2{font-size:12px}.play{width:45px;height:45px;font-size:19px}.home{padding:9px 12px}}
+</style></head>
+<body><header class="top"><div class="wrap head"><a class="brand" href="/"><img src="/K%20Media%20Logo.jpg" alt=""><span>K MEDIA <em>TELUGU</em></span></a><a class="home" href="/">హోమ్</a></div></header>
+<main class="wrap"><section class="intro"><div><span class="eyebrow">K MEDIA TELUGU · VIDEO GALLERY</span><h1>🎬 తాజా వీడియోలు</h1><p>YouTube నుంచి తాజా వీడియోలు ఆటోమేటిక్‌గా ఇక్కడ కనిపిస్తాయి. వీడియోను ఈ పేజీలోనే Play చేయండి.</p></div><a class="channel" href="https://www.youtube.com/@kmediateluguofficial" target="_blank" rel="noopener">YouTube Channel ↗</a></section>
+<div id="videoGrid" class="grid" aria-live="polite"><div class="state">తాజా వీడియోలు లోడ్ అవుతున్నాయి...</div></div>
+<section class="shorts"><div><h2>📱 YouTube Shorts</h2><p>K Media Telugu చిన్న వీడియోలు, ఈవెంట్ హైలైట్స్ చూడండి.</p></div><a href="https://www.youtube.com/@kmediateluguofficial/shorts" target="_blank" rel="noopener">Shorts చూడండి ↗</a></section></main><footer class="foot">© 2026 K Media Telugu · All rights reserved.</footer>
+<script>
+const grid=document.getElementById("videoGrid");
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function play(button,id,title){
+ const frame=document.createElement("iframe");
+ frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&playsinline=1";
+ frame.title=title;frame.loading="lazy";frame.allow="accelerometer;autoplay;encrypted-media;picture-in-picture;web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
+ button.replaceChildren(frame);
+}
+async function load(){
+ try{
+  const response=await fetch("/api/youtube-videos?limit=18",{cache:"no-store"});
+  if(!response.ok)throw new Error("Video feed "+response.status);
+  const data=await response.json();
+  const videos=Array.isArray(data.videos)?data.videos:[];
+  if(!videos.length){grid.innerHTML='<div class="state">ప్రస్తుతం వీడియోలు అందుబాటులో లేవు. YouTube Channel చూడండి.</div>';return;}
+  grid.innerHTML=videos.map(v=>'<article class="card"><button class="poster" type="button" aria-label="'+esc(v.title)+' వీడియో Play చేయండి" data-id="'+esc(v.id)+'" data-title="'+esc(v.title)+'"><img src="'+esc(v.thumbnail)+'" alt="" loading="lazy"><span class="play">▶</span></button><div class="info"><h2>'+esc(v.title)+'</h2><span class="date">'+(v.published?new Date(v.published).toLocaleDateString("te-IN",{day:"numeric",month:"short",year:"numeric"}):"K Media Telugu")+'</span></div></article>').join("");
+  grid.querySelectorAll(".poster").forEach(b=>b.addEventListener("click",()=>play(b,b.dataset.id,b.dataset.title),{once:true}));
+ }catch(error){console.error(error);grid.innerHTML='<div class="state">వీడియోలు లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి లేదా <a href="https://www.youtube.com/@kmediateluguofficial/videos">YouTube Channel</a> చూడండి.</div>';}
+}
+load();
+</script></body></html>
