@@ -424,15 +424,37 @@ $("topStoryFile").addEventListener("change",()=>{
   $("topStoryMessage").style.color="#087c55";
 });
 
+async function optimizeUploadImage(file,maxDimension=1600,quality=0.78){
+  if(!file||!file.type.startsWith("image/"))return file;
+  try{
+    const bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+    const width=Math.max(1,Math.round(bitmap.width*scale));
+    const height=Math.max(1,Math.round(bitmap.height*scale));
+    const canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d",{alpha:true});
+    ctx.drawImage(bitmap,0,0,width,height);
+    bitmap.close();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+    if(!blob||blob.size>=file.size)return file;
+    return new File([blob],(file.name.replace(/\.[^.]+$/,"")||"image")+".webp",{type:"image/webp",lastModified:Date.now()});
+  }catch(error){
+    console.warn("Image optimization skipped; original will be uploaded.",error);
+    return file;
+  }
+}
+
 $("saveTopStoryBtn").onclick=async()=>{
   const file=$("topStoryFile").files[0];
   if(!file){$("topStoryMessage").textContent="ముందుగా ఫోటో ఎంచుకోండి.";$("topStoryMessage").style.color="#dc3545";return;}
   const button=$("saveTopStoryBtn");
   button.disabled=true;
-  button.textContent="Uploading...";
+  button.textContent="Optimizing & Uploading...";
   try{
-    const {error}=await db.storage.from("news-images").upload(TOP_STORY_PATH,file,{
-      cacheControl:"60",upsert:true,contentType:file.type
+    const optimizedFile=await optimizeUploadImage(file,1920,0.80);
+    const {error}=await db.storage.from("news-images").upload(TOP_STORY_PATH,optimizedFile,{
+      cacheControl:"60",upsert:true,contentType:optimizedFile.type
     });
     if(error)throw error;
     const modeResult=await db.storage.from("news-images").upload("top-story/mode.txt",new Blob(["photo"],{type:"text/plain"}),{
@@ -517,9 +539,9 @@ $("saveCustomTopStoryBtn").onclick=async()=>{
 
 async function uploadNewsImage(file){
   if(!file)return $("image").value.trim()||null;
-  const extension=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
-  const {error}=await db.storage.from("news-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  const optimizedFile=await optimizeUploadImage(file,1600,0.78);
+  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+".webp";
+  const {error}=await db.storage.from("news-images").upload(path,optimizedFile,{cacheControl:"31536000",upsert:false,contentType:optimizedFile.type});
   if(error)throw error;
   const {data}=db.storage.from("news-images").getPublicUrl(path);
   return data.publicUrl;
